@@ -4,6 +4,7 @@ import ControlPanel from "@/components/dashboard/ControlPanel";
 import AgentWorkspace from "@/components/dashboard/AgentWorkspace";
 import AuditLedger from "@/components/dashboard/AuditLedger";
 import SettingsModal from "@/components/modals/SettingsModal";
+import TokenStepper from "@/components/dashboard/TokenStepper";
 
 import { Group as PanelGroup, Panel, Separator as PanelResizeHandle } from "react-resizable-panels";
 
@@ -13,34 +14,32 @@ export default function HomePage() {
   return (
     <main className="h-screen w-screen bg-rzp-bg flex flex-col overflow-hidden text-rzp-text">
       {/* Navbar / Header Bar */}
-      <header className="flex items-center justify-between px-6 py-4 border-b border-rzp-navy bg-rzp-navy shrink-0">
+      <header className="flex items-center justify-between px-6 py-4 bg-[#fbfaf7] border-b-4 border-double border-rzp-navy shrink-0">
         <div className="flex items-center space-x-3">
-          <div className="w-2.5 h-2.5 bg-rzp-blue rounded-full animate-pulse shadow-[0_0_8px_rgba(51,149,255,0.8)]" />
-          <h1 className="text-base font-semibold tracking-tight text-white">
-            PROJECT B.I.T.
-            <span className="text-xs font-mono text-blue-200 ml-2 font-normal">
-              Bounded Intent Tokens
+          
+          <h1 className="text-lg font-semibold text-rzp-navy">
+            SpendGate
+            <span className="text-sm text-gray-600 ml-2 font-normal" style={{fontFamily:"inherit"}}>
+              bounded spending for AI purchasing agents
             </span>
           </h1>
         </div>
-        <div className="flex items-center space-x-2 text-xs text-white">
-          <span className="px-2 py-0.5 bg-white/10 border border-white/20 rounded font-mono text-white/90">
-            SEC_GATEWAY: ACTIVE
-          </span>
-          <span className="px-2 py-0.5 bg-rzp-blue/20 border border-rzp-blue/50 rounded font-mono text-blue-200 mr-2">
-            PROXY_FILTER: ON
-          </span>
+        <div className="flex items-center space-x-4 text-sm text-gray-700">
+          <span>Gateway: <strong className="font-semibold text-rzp-navy">active</strong></span>
+          <span>Catalogue filter: <strong className="font-semibold text-rzp-navy">on</strong></span>
           <button
             onClick={() => setIsSettingsOpen(true)}
-            className="p-1.5 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition-colors"
+            className="px-3 py-1.5 text-sm text-rzp-navy bg-white hover:bg-gray-50 border border-gray-300 rounded transition-colors"
             title="Settings"
           >
-            ⚙️
+            Settings
           </button>
         </div>
       </header>
       
       <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
+
+      <TokenStepper />
 
       {/* Main 3-Column Dashboard Area (Resizable) */}
       <div className="flex-1 p-4 min-h-0">

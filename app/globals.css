@@ -1,3 +1,78 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Project B.I.T. — audit statement.
+   Direction (taste skill, editions/audit): verify each change against its
+   source, on neutral ground. Paper-white sheets, ruled lines, serif
+   headings, mono amounts, stamp red only where a check failed. */
+
+:root { color-scheme: light; }
+
+body {
+  background: #f6e8d8;
+  color: #3d2c1e;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: 0;
+}
+h3 { letter-spacing: 0; }
+
+.font-mono, code, kbd { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace !important; }
+
+/* Sheets, not floating cards */
+.shadow-sm, .shadow-md, .shadow-xl, .shadow-lg { box-shadow: none !important; }
+.rounded-lg, .rounded-xl { border-radius: 2px !important; }
+.rounded-full { border-radius: 2px !important; }
+span.rounded-full.w-2, span.rounded-full.w-2\.5 { border-radius: 9999px !important; }
+
+/* Headings and labels in sentence case */
+.uppercase { text-transform: none !important; }
+.tracking-wider, .tracking-wide { letter-spacing: 0.01em !important; }
+
+/* No pulsing beacons on a statement */
+.animate-pulse, .animate-ping { animation: none !important; }
+
+::selection { background: #e8e2d2; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #efead9; }
+::-webkit-scrollbar-thumb { background: #c4bda6; }
+
+/* Phone: the three sheets stack in reading order and the page scrolls */
+@media (max-width: 860px) {
+  main { height: auto !important; min-height: 100vh; overflow: visible !important; }
+  [data-group] { flex-direction: column !important; height: auto !important; }
+  [data-panel] { flex: none !important; width: 100% !important; height: auto !important; min-height: 320px; }
+  [data-separator] { display: none !important; }
+  header { flex-wrap: wrap; gap: 8px; }
+}
+
+/* Revision: warm sand/peach tint, teal + rust accents, purposeful motion.
+   Panels are tinted sheets that lift on hover; checks light up in sequence. */
+header { background: #f3d9bd !important; border-bottom: 3px solid #0f766e !important; }
+.bg-white { background-color: #fdf6ec !important; }
+.bg-gray-50 { background-color: #f9ecd9 !important; }
+.bg-gray-100 { background-color: #f3e2c8 !important; }
+.border-gray-200, .border-gray-300 { border-color: #e0c9a6 !important; }
+.text-gray-500, .text-gray-600 { color: #7c6650 !important; }
+.text-gray-700, .text-gray-800, .text-gray-900 { color: #3d2c1e !important; }
+section, [data-panel] { animation: riseIn .45s ease-out both; }
+@keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes checkPop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+.check-pop { animation: checkPop .35s ease-out both; }
+.step-card { transition: all .45s cubic-bezier(.22,1,.36,1); }
+.step-card:hover { transform: translateY(-2px); }
+.progress-fill { transition: width .7s cubic-bezier(.22,1,.36,1); }
+button { transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease; }
+button:hover { transform: translateY(-1px); }
+.animate-pulse { animation: pulseDot 1.8s ease-in-out infinite !important; }
+@keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+header h1 { color: #0b5a52 !important; }

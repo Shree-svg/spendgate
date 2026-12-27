@@ -4,7 +4,7 @@ import { AuditProvider } from "@/contexts/AuditContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
 
 export const metadata = {
-  title: "Project B.I.T. — Bounded Intent Tokens",
+  title: "SpendGate — bounded spending for AI purchasing agents",
   description: "Enterprise-grade agentic security gateway demo",
 };
 
