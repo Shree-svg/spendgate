@@ -1,6 +1,20 @@
 import { NextResponse } from "next/server";
 import { Groq } from "groq-sdk";
 import { StepSchema } from "@/lib/agentLoop";
+import { rateLimited } from "@/lib/rateLimit";
+
+// Only models the demo is known to work with; prevents callers picking an
+// arbitrary (expensive) model on the server's Groq key via x-llm-model.
+const ALLOWED_MODELS = new Set([
+  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
+  "llama-3.3-70b-versatile",
+  "llama-3.1-8b-instant",
+  "llama-3.1-70b-versatile",
+  "llama3-70b-8192",
+  "llama3-8b-8192",
+  "mixtral-8x7b-32768",
+]);
 
 // Trim conversation if it grows beyond this to avoid rate limit spikes.
 const MAX_PAYLOAD_CHARS = 40_000;
@@ -17,10 +31,17 @@ export async function POST(request: Request) {
   const customModel = request.headers.get("x-llm-model");
 
   const GROQ_API_KEY = customApiKey || process.env.GROQ_API_KEY;
-  const MODEL = customModel || "openai/gpt-oss-120b";
+  const MODEL = customModel && ALLOWED_MODELS.has(customModel) ? customModel : "openai/gpt-oss-120b";
 
   if (!GROQ_API_KEY) {
-    return NextResponse.json({ reason: "Missing GROQ_API_KEY" }, { status: 401 });
+    return NextResponse.json({ reason: "LLM is not configured on the server" }, { status: 401 });
+  }
+
+  // Public proxy: rate-limit so nobody can burn the server Groq quota in a
+  // loop. Callers using their own key (x-groq-api-key) get a higher cap.
+  const limit = customApiKey ? 120 : 20;
+  if (rateLimited(request, customApiKey ? "llm-own-key" : "llm-server-key", limit, 60_000)) {
+    return NextResponse.json({ reason: "Too many requests, please slow down" }, { status: 429 });
   }
 
   let body: any;
@@ -31,8 +52,15 @@ export async function POST(request: Request) {
   }
 
   const messages = body?.messages;
-  if (!Array.isArray(messages)) {
-    return NextResponse.json({ reason: "Request body must contain a 'messages' array" }, { status: 400 });
+  if (!Array.isArray(messages) || messages.length === 0 || messages.length > 50) {
+    return NextResponse.json({ reason: "Request body must contain a 'messages' array (1-50 items)" }, { status: 400 });
+  }
+  // Validate shape/size (the agent legitimately sends its own system prompt;
+  // the abuse vector here is quota, handled by the rate limit above).
+  for (const m of messages) {
+    if (!m || !["system", "user", "assistant"].includes(m.role) || typeof m.content !== "string" || m.content.length > 20_000) {
+      return NextResponse.json({ reason: "Each message must be {role: 'system'|'user'|'assistant', content: string <= 20000 chars}" }, { status: 400 });
+    }
   }
 
   const client = new Groq({ apiKey: GROQ_API_KEY });
@@ -62,6 +90,7 @@ export async function POST(request: Request) {
         model: MODEL,
         messages: fullMessages,
         response_format: { type: "json_object" } as any,
+        max_tokens: 1024,
       });
 
       const rawContent = completion.choices?.[0]?.message?.content?.trim();
@@ -116,7 +145,7 @@ export async function POST(request: Request) {
     ? "Rate limit reached — please wait ~20 seconds and try again"
     : isModelNotFound
     ? "GROQ MODEL DEPRECATED — check console.groq.com/docs/deprecations and update app/api/llm/route.ts"
-    : lastErr?.message ?? "Unexpected error";
+    : "LLM request failed";
   const status = is429 ? 429 : (lastErr?.status ?? 500);
   return NextResponse.json({ reason }, { status });
 }
