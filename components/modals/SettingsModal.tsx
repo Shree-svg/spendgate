@@ -31,7 +31,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       <div className="w-full max-w-md bg-white border border-gray-200 rounded-xl p-6 shadow-2xl animate-in fade-in zoom-in-95">
         <div className="flex items-center justify-between mb-4 border-b border-gray-200 pb-3">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-rzp-navy">
-            System Settings
+            Settings
           </h2>
           <button
             onClick={onClose}
