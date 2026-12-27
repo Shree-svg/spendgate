@@ -92,7 +92,7 @@ export default function MerchantAgentPanel() {
           Merchant Agent
         </span>
         <span className="text-[10px] bg-gray-100 border border-gray-200 text-gray-600 font-mono px-1.5 py-0.5 rounded">
-          CATALOG PROXY
+          Catalogue, filtered
         </span>
       </div>
 
@@ -110,7 +110,7 @@ export default function MerchantAgentPanel() {
         {/* Error */}
         {!loading && error && (
           <div className="bg-red-50 border border-red-200 p-3 rounded-lg">
-            <p className="font-mono text-[10px] text-rzp-error font-bold mb-1">FETCH_FAILED</p>
+            <p className="font-mono text-[10px] text-rzp-error font-bold mb-1">Catalogue could not be loaded</p>
             <p className="text-gray-700">{error}</p>
             <button
               onClick={() => window.location.reload()}
