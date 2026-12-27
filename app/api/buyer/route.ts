@@ -4,12 +4,15 @@ import {
   TOKEN_TTL_SECONDS,
   generateIntentToken,
 } from "@/lib/securityGate";
+import { rateLimited } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
 const BuyerMintSchema = z.object({
-  sku: z.string().min(1, "sku is required"),
-  maxAmount: z.number().positive("maxAmount must be a positive number"),
+  sku: z.string().min(1, "sku is required").max(64),
+  // Cap the mandate: catalog max is ~₹2.5L, so ₹10L is generous headroom
+  // while preventing absurd/unbounded tokens from the public mint endpoint.
+  maxAmount: z.number().positive("maxAmount must be a positive number").max(1_000_000),
   expiresInSeconds: z
     .number()
     .int("expiresInSeconds must be an integer")
@@ -28,6 +31,7 @@ function jsonError(status: number, reason: string) {
  * Deterministic. No LLM calls.
  */
 export async function POST(request: Request) {
+  if (rateLimited(request, "buyer", 60, 60_000)) return jsonError(429, "Too many requests, please slow down");
   let raw: unknown;
   try {
     raw = await request.json();
@@ -55,10 +59,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json(token, { status: 200 });
   } catch (error) {
-    const reason =
-      error instanceof Error
-        ? `Token minting failed: ${error.message}`
-        : "Token minting failed due to an unexpected server error.";
+    console.error("[/api/buyer] mint failed:", error);
+    const reason = "Token minting failed due to an unexpected server error.";
     return jsonError(500, reason);
   }
 }
