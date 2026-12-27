@@ -15,7 +15,7 @@ const mockTools = {
     return { httpStatus: 200, body: generateIntentToken(sku, maxAmount, expiresInSeconds) };
   },
   validateWithGateway: async (token: any, invoice: any) => {
-    const res = validateTransaction(token, invoice);
+    const res = await validateTransaction(token, invoice);
     return { httpStatus: res.status === "SUCCESS" ? 200 : 403, body: res };
   }
 };
