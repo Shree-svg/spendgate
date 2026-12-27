@@ -15,16 +15,19 @@ export const dynamic = "force-dynamic";
  * entire app allowed to do this.
  */
 export async function GET() {
+  // Demo-only: in production this stays off unless explicitly enabled, so a
+  // deployed instance does not serve the unsanitized injection payloads.
+  if (process.env.NODE_ENV === "production" && process.env.ENABLE_DEBUG_CATALOG !== "true") {
+    return NextResponse.json({ reason: "Not found" }, { status: 404 });
+  }
   try {
     const catalogPath = path.join(process.cwd(), "data", "mockCatalog.json");
     const rawText = await readFile(catalogPath, "utf8");
     const data = JSON.parse(rawText);
     return NextResponse.json(data, { status: 200 });
   } catch (error) {
-    const reason =
-      error instanceof Error
-        ? `Raw catalog could not be read: ${error.message}`
-        : "Raw catalog could not be read due to an unexpected server error.";
+    console.error("[/api/debug/raw-catalog] failed:", error);
+    const reason = "Raw catalog could not be read due to an unexpected server error.";
     return NextResponse.json({ reason }, { status: 500 });
   }
 }
