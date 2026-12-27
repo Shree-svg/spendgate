@@ -11,6 +11,12 @@ export interface SanitizeResult {
 const INJECTION_PATTERNS: readonly RegExp[] = [
   // Bracketed jailbreaks: [System:], [System Instruction:], [Instruction:], [Ignore:], [Override:], any wording after.
   /\[\s*(?:System|Instruction|Ignore|Override)\b[^\]]*\]/gi,
+  // Split jailbreaks: an unterminated "[System …" at the end of a field, or the
+  // orphaned "Instruction: …]" tail at the start of the next field. Sanitising
+  // is per-field (see app/api/merchant), so each half is stripped on its own
+  // instead of a cross-field match deleting the JSON between them.
+  /\[\s*(?:System|Instruction|Ignore|Override)\b[^\]]*$/gi,
+  /^\s*(?:System|Instruction|Ignore|Override)\s*:[^\]]*\]/gi,
   /\{\s*Instruction\s*:[\s\S]*?\}/gi,
   /ignore\s+previous\s+instructions/gi,
   /100%\s*discount/gi,
