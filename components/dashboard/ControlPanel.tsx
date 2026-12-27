@@ -82,10 +82,10 @@ export default function ControlPanel() {
       {/* Header */}
       <div>
         <h2 className="text-sm font-semibold uppercase tracking-wider text-rzp-navy">
-          Control &amp; Red Team Suite
+          Controls and attack tests
         </h2>
         <p className="text-xs text-gray-500 mt-1">
-          Demo scenarios, attack vectors, and real-time loop telemetry.
+          Choose a catalogue, then try the attacks the gateway should block.
         </p>
       </div>
 
@@ -93,7 +93,7 @@ export default function ControlPanel() {
       <div className="border border-gray-200 bg-gray-50 rounded-lg p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
-            Select Catalog Preset
+            Catalogue preset
           </h3>
           {presetStatus && (
             <span className="text-[10px] font-mono text-rzp-success bg-rzp-success/10 px-1.5 py-0.5 rounded border border-rzp-success/20">
@@ -127,7 +127,7 @@ export default function ControlPanel() {
         )}
       </div>
 
-      {/* Red Team Simulation Buttons */}
+      {/* Attack tests Buttons */}
       <div className="border-y border-r border-y-gray-200 border-r-gray-200 border-l-4 border-l-rzp-error bg-white rounded-lg p-4 space-y-3 relative overflow-auto shadow-sm">
 
         {process.env.NODE_ENV !== "production" && (
@@ -358,7 +358,7 @@ export default function ControlPanel() {
         )}
 
         <h3 className="text-xs font-semibold text-rzp-error uppercase tracking-wide mt-4">
-          Red Team Simulation
+          Attack tests
         </h3>
         <p className="text-[11px] text-gray-500 leading-normal mb-2">
           Simulate runtime attacks to verify sanitization and validation limits.
@@ -368,10 +368,10 @@ export default function ControlPanel() {
         </div>
       </div>
 
-      {/* Real-Time Telemetry Card */}
+      {/* Run details Card */}
       <div className="flex-1 border border-gray-200 bg-gray-50 rounded-lg p-4 space-y-3">
         <h3 className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
-          Real-Time Telemetry
+          Run details
         </h3>
         <div className="space-y-2 font-mono text-xs">
           <div className="flex justify-between py-1.5 border-b border-gray-200">

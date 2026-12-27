@@ -50,10 +50,10 @@ const { addLog } = useAudit();
       <div className="flex items-center justify-between pb-3 border-b border-gray-200">
         <div>
           <h2 className="text-sm font-semibold uppercase tracking-wider text-rzp-navy">
-            Dual Agent Workspace
+            Buyer and merchant
           </h2>
           <p className="text-xs text-gray-500 mt-0.5">
-            Observing transaction negotiation and planning cycles in real time.
+            The buyer proposes a purchase. Nothing is paid without your approval.
           </p>
         </div>
 
@@ -91,7 +91,7 @@ const { addLog } = useAudit();
                 <span className="w-2 h-2 rounded-full bg-rzp-blue mr-1.5 animate-pulse" />
                 HUMAN-IN-THE-LOOP APPROVAL
               </span>
-              <span className="text-[10px] font-mono text-rzp-success font-bold bg-rzp-success/10 px-2 py-0.5 rounded border border-rzp-success/20">GATEWAY_PASSED</span>
+              <span className="text-[10px] font-mono text-rzp-success font-bold bg-rzp-success/10 px-2 py-0.5 rounded border border-rzp-success/20">Gateway check passed</span>
             </div>
               {approvalStatus === 'approved' ? (
                 <p className="text-xs text-rzp-success font-medium">

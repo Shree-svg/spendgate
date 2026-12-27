@@ -55,14 +55,14 @@ export default function AuditLedger() {
       <div className="p-4 border-b border-gray-200 bg-gray-50 shrink-0">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-rzp-navy">
-            Live Audit &amp; Verification Ledger
+            Audit ledger
           </h2>
           <span className="text-[10px] font-mono text-rzp-success font-bold bg-rzp-success/10 px-2 py-0.5 rounded border border-rzp-success/20">
             LIVE MONITOR
           </span>
         </div>
         <p className="text-xs text-gray-500 mt-1">
-          Cryptographic token verification log &amp; deterministic gateway handshakes.
+          Every token check, in the order it happened.
         </p>
       </div>
 
