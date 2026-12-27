@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { TOKEN_TTL_SECONDS } from "@/lib/securityGate";
+import { TOKEN_TTL_SECONDS } from "@/lib/tokenConstants";
 
 /** rules.md §2.2 — Schema Enforcement. payload is an object, not z.any(). */
 export const StepSchema = z.object({

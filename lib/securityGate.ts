@@ -1,4 +1,8 @@
-import { createHash, randomBytes } from "crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "crypto";
+import { getNonceStore } from "./nonceStore";
+import { TOKEN_TTL_MS, TOKEN_TTL_SECONDS } from "./tokenConstants";
+
+export { TOKEN_TTL_MS, TOKEN_TTL_SECONDS };
 
 /**
  * Bounded Intent Token — a cryptographically bound spending mandate.
@@ -25,7 +29,8 @@ export type TransactionFailureCode =
   | "TOKEN_EXPIRED"
   | "SKU_MISMATCH"
   | "PRICE_CEILING_EXCEEDED"
-  | "TOKEN_REPLAY";
+  | "TOKEN_REPLAY"
+  | "NONCE_STORE_UNAVAILABLE";
 
 export interface TransactionResult {
   status: TransactionStatus;
@@ -34,14 +39,25 @@ export interface TransactionResult {
   orderId?: string;
 }
 
-/** rules.md §1.3 — Hard Expiration (TTL): 180,000 ms (3 minutes). */
-export const TOKEN_TTL_MS = 180_000;
-export const TOKEN_TTL_SECONDS = TOKEN_TTL_MS / 1000;
+// Spent nonces live in the persistent nonce store (lib/nonceStore.ts) so
+// replay protection survives restarts; entries are pruned at token expiry.
 
-const spentNonces = new Set<string>();
+// Ephemeral per-process secret for local/demo use when INTENT_TOKEN_SECRET is
+// unset: tokens stay unforgeable (unlike a hardcoded fallback anyone can read
+// in the source), they just stop validating after a restart.
+let ephemeralSecret: string | null = null;
 
 function verifierSecret(): string {
-  return process.env.INTENT_TOKEN_SECRET ?? "bit-demo-verifier-secret";
+  const configured = process.env.INTENT_TOKEN_SECRET;
+  if (configured && configured.length >= 16) return configured;
+  if (process.env.NODE_ENV === "production") {
+    // Fail closed: a deployed gateway must never sign/verify with a guessable
+    // or per-instance secret. Set INTENT_TOKEN_SECRET (>=16 chars) in the
+    // deployment environment.
+    throw new Error("INTENT_TOKEN_SECRET must be set to a random value of at least 16 characters in production");
+  }
+  if (!ephemeralSecret) ephemeralSecret = randomBytes(32).toString("hex");
+  return ephemeralSecret;
 }
 
 function computeSignature(
@@ -53,10 +69,7 @@ function computeSignature(
   // architecture.md §2.1 — SHA-256 over {sku, maxAmount, expiry, nonce}.
   // Server secret is appended so clients cannot forge tokens (rules.md §1.6).
   const canonical = JSON.stringify({ sku, maxAmount, expiry, nonce });
-  return createHash("sha256")
-    .update(canonical)
-    .update(verifierSecret())
-    .digest("hex");
+  return createHmac("sha256", verifierSecret()).update(canonical).digest("hex");
 }
 
 /**
@@ -86,12 +99,13 @@ export function generateIntentToken(
 
 /**
  * architecture.md §2.1 — validateTransaction(token, invoice).
- * Pure deterministic TypeScript. Zero LLM calls.
+ * Deterministic TypeScript, zero LLM calls. Async only because consuming
+ * the nonce goes through the (possibly shared) nonce store.
  */
-export function validateTransaction(
+export async function validateTransaction(
   token: IntentToken,
   invoice: Invoice
-): TransactionResult {
+): Promise<TransactionResult> {
   const expectedSignature = computeSignature(
     token.sku,
     token.maxAmount,
@@ -99,8 +113,11 @@ export function validateTransaction(
     token.nonce
   );
 
-  // rules.md §1.6 — Signature Integrity: re-derive SHA-256 server-side.
-  if (expectedSignature !== token.cryptographicSignature) {
+  // rules.md §1.6 — Signature Integrity: re-derive HMAC-SHA256 server-side,
+  // compared in constant time.
+  const given = Buffer.from(token.cryptographicSignature);
+  const expected = Buffer.from(expectedSignature);
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
     return {
       status: "FAILED",
       code: "SIGNATURE_MISMATCH",
@@ -109,7 +126,17 @@ export function validateTransaction(
     };
   }
 
-  // rules.md §1.3 — Hard Expiration (TTL).
+  // rules.md §1.3 — Hard Expiration (TTL). Also reject expiry further out
+  // than the max TTL (+30s clock skew): minting caps TTL at 180s, so a
+  // longer-lived token was not minted by this gateway.
+  if (token.expiry - Date.now() > TOKEN_TTL_MS + 30_000) {
+    return {
+      status: "FAILED",
+      code: "TOKEN_EXPIRED",
+      reason:
+        "TOKEN_EXPIRED: token expiry exceeds the maximum 180s TTL and cannot authorize a transaction.",
+    };
+  }
   if (Date.now() >= token.expiry) {
     return {
       status: "FAILED",
@@ -137,8 +164,26 @@ export function validateTransaction(
     };
   }
 
-  // rules.md §1.4 — Single-Use Tokens.
-  if (spentNonces.has(token.nonce)) {
+  // rules.md §1.4 — Single-Use Tokens. Atomic check-and-consume against
+  // the persistent store: survives restarts (and, with a Redis/DB
+  // adapter, spans instances). Note the nonce is consumed here, before
+  // any Razorpay order creation in the gateway route — if order creation
+  // then fails, the token is still spent and a fresh one must be minted
+  // (deliberate: never allow a second spend attempt on one mandate).
+  let consumed: boolean;
+  try {
+    consumed = await getNonceStore().consume(token.nonce, token.expiry);
+  } catch (err) {
+    // Fail closed: without replay protection we must not authorise.
+    console.error("[securityGate] nonce store unavailable:", err);
+    return {
+      status: "FAILED",
+      code: "NONCE_STORE_UNAVAILABLE",
+      reason:
+        "NONCE_STORE_UNAVAILABLE: replay-protection store is unavailable, so this token cannot be authorised. Mint a fresh token and retry.",
+    };
+  }
+  if (!consumed) {
     return {
       status: "FAILED",
       code: "TOKEN_REPLAY",
@@ -146,8 +191,6 @@ export function validateTransaction(
         "TOKEN_REPLAY: this intent token was already consumed by a successful validateTransaction call and cannot be reused.",
     };
   }
-
-  spentNonces.add(token.nonce);
 
   return {
     status: "SUCCESS",
