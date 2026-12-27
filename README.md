@@ -1,4 +1,4 @@
-# Project B.I.T. — Bounded Intent Tokens
+# SpendGate — bounded spending for AI purchasing agents
 
 > **A cryptographically-bounded AI purchasing agent that can never overspend, never be prompt-injected, and never move funds without human approval.**
 

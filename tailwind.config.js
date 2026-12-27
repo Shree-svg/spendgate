@@ -8,17 +8,17 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
       colors: {
-        'rzp-navy': '#0C2451',
-        'rzp-blue': '#3395FF',
-        'rzp-blue-dark': '#305EFF',
-        'rzp-text': '#0F0F0F',
-        'rzp-bg': '#F7F9FC',
-        'rzp-success': '#12B76A',
-        'rzp-error': '#E03137',
-        'rzp-warning': '#F2994A',
+        'rzp-navy': '#0f766e',
+        'rzp-blue': '#0f766e',
+        'rzp-blue-dark': '#115e59',
+        'rzp-text': '#3d2c1e',
+        'rzp-bg': '#f6e8d8',
+        'rzp-success': '#2e6b4f',
+        'rzp-error': '#b3401f',
+        'rzp-warning': '#9a6700',
       },
     },
   },
