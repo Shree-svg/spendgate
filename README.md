@@ -1,4 +1,5 @@
 # SpendGate
+You ask an agent to buy a charger. It has a perfectly valid signed token for Rs 2,000, yet buys headphones instead. A signature only proves the token was not altered; it does not prove the purchase matches your intent. SpendGate binds the token to the item, the shop/merchant, the person/recipient and the amount. If any of them mismatch, it stops and escalates to a human. It never executes first and logs afterwards.
 
 A demo of bounded spending for AI purchasing agents. An LLM agent picks a product and proposes a purchase, and a deterministic gate checks it against a signed, short-lived, single-use **Bounded Intent Token** before a Razorpay order is created.
 
